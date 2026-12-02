@@ -44,7 +44,7 @@ git push origin 分支名
 
 ```bash
 [http]
-	postBuffer = 5244288800
+ postBuffer = 5244288800
 ```
 
 ## 三、修改本地和远程分支名
@@ -169,7 +169,7 @@ git push --delete origin 旧分支名
 
 ## 七、Git GUI Here汉化
 
-https://blog.csdn.net/sinat_26811377/article/details/106226034
+<https://blog.csdn.net/sinat_26811377/article/details/106226034>
 
 ## 八、github关联本地
 
@@ -187,25 +187,23 @@ git pull --rebase origin main（分支名）
 
 ## 九、git程序使用失败的解决
 
-https://www.cnblogs.com/tianhengblogs/p/9142691.html
+<https://www.cnblogs.com/tianhengblogs/p/9142691.html>
 
-https://zhidao.baidu.com/question/322727885.html
+<https://zhidao.baidu.com/question/322727885.html>
 
-https://blog.csdn.net/TionSu/article/details/99629507
+<https://blog.csdn.net/TionSu/article/details/99629507>
 
 ## 十、使用vsc合并代码时是的选项
 
-Accept Current Change		接受当前更改
-Accept Incoming Change	 接受传入的更改
-Accept Both Change		     接受两种改变
-Compare Change			      比较变化
+Accept Current Change  接受当前更改
+Accept Incoming Change  接受传入的更改
+Accept Both Change       接受两种改变
+Compare Change         比较变化
 
 ## 十一、删除 package-lock.json
 
 ```bash
 git rm --cached package-lock.json
-
-
 ```
 
 ## 十二、忽略某个文件的提交
@@ -222,3 +220,14 @@ git update-index --skip-worktree /Users/liyong/Desktop/code/micro-admin/server/c
 git update-index --no-skip-worktree /Users/liyong/Desktop/code/micro-admin/server/conf/app.ini
 ```
 
+## 十三、远程 Git 分支被删除了，但本地分支还在，重新推送到远程
+
+```bash
+git push -u origin 分支名
+
+# 查看当前分支名
+git branch
+
+# 自动把当前本地分支以相同名称重新创建到 origin 远程仓库
+git push -u origin HEAD
+```

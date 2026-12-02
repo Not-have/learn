@@ -19,8 +19,6 @@
 
 ### 1. 文档与配置如何分工
 
-`AI-Coding-Tool.md` 适合记录能力清单、使用场景、调用示例和配置位置。具体执行规则保留在对应文件中，避免同一规则维护两份。
-
 | 内容 | 放置位置 | 本文记录什么 |
 | --- | --- | --- |
 | 项目规则 | 项目规则入口及被引用的规则文件 | 规则用途、加载范围与维护位置 |
@@ -32,6 +30,8 @@
 多个工具可以复用相同的规则和 Skill 内容，但发现位置、调用界面和配置格式需要按工具分别适配。
 
 ### 2. 项目规则
+
+官方文档：[AGENTS.md 项目指令](https://learn.chatgpt.com/docs/agent-configuration/agents-md)，用于了解 Codex 如何发现项目指令，以及指令的作用范围。
 
 规则应帮助 AI 理解项目结构、开发约束和验证方式，建议覆盖：
 
@@ -47,6 +47,8 @@
 ```
 
 ### 3. Skills 配置与使用
+
+官方文档：[创建 Skills](https://learn.chatgpt.com/docs/build-skills)介绍 Skill 的编写与资源组织；[插件中的 Skills](https://developers.openai.com/plugins/concepts/skills)说明 Skill 与 MCP 的分工，以及插件中的组织方式。
 
 Skill 是一类任务的可复用操作说明，可以包含步骤、参考资料、脚本和模板。应围绕一个明确目标组织，写清触发条件、输入、执行步骤和完成依据。
 
@@ -108,7 +110,11 @@ Skill 需要脚本、参考资料或模板时，将其与 `SKILL.md` 放在同�
 
 ## Codex
 
+官方入口：[官方文档首页](https://learn.chatgpt.com/docs)。下文将具体文档放在对应小节，链接已于 **2026-12-02** 核对。部分原 Codex 文档已跳转至 ChatGPT Learn，以下使用跳转后的地址。
+
 ### 1. 配置入口
+
+官方文档：[配置项参考](https://learn.chatgpt.com/docs/config-file/config-reference)，用于查询 `config.toml` 的字段、类型与可选值。
 
 下面列出用于说明 Codex 配置的常见入口。具体支持情况以所用 Codex 版本和宿主能力为准。
 
@@ -122,6 +128,8 @@ Skill 需要脚本、参考资料或模板时，将其与 `SKILL.md` 放在同�
 Skills 的说明与维护方式见“通用能力”，无需在 Codex 章节重复维护。
 
 ### 2. Agents 角色配置
+
+官方文档：[子代理](https://learn.chatgpt.com/docs/agent-configuration/subagents)，用于了解子代理的使用方式与自定义角色配置。
 
 复杂任务可以按职责拆分角色。下表是一种组织方式，实际配置时按需要选择：
 
@@ -141,11 +149,21 @@ Skills 的说明与维护方式见“通用能力”，无需在 Codex 章节重
 
 ### 3. Hooks 与自动化
 
+配置查询：[官方配置项参考](https://learn.chatgpt.com/docs/config-file/config-reference)；插件实现示例见 [openai/plugins](https://github.com/openai/plugins)。这些入口供查阅，不代表不同宿主支持相同的 Hook 事件与配置格式。
+
 如果当前 Codex 宿主支持 Hooks，可以在会话或任务生命周期中调用项目脚本，用于记录事件或执行约定检查。
 
 Hook 的配置格式、支持事件和脚本位置需要按当前宿主确认。生命周期日志只说明发生过相应事件；测试与质量检查是否通过，应以实际执行结果为依据。
 
-### 4. 使用与验证
+### 4. MCP 与外部工具
+
+官方文档：[MCP 接入](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)，用于了解 Codex CLI 如何通过 MCP 连接外部工具和数据。
+
+需要访问外部服务时，按文档配置服务连接与认证；Skill 可以说明如何组合工具完成任务，实际数据和操作由接入的工具提供。
+
+### 5. 使用与验证
+
+官方文档：[Codex CLI](https://learn.chatgpt.com/docs/codex/cli)，用于查看终端版 Codex 的安装与使用方式。
 
 普通任务可以直接说明目标；需要调用已有 Skill 时，明确指定名称并补充输入与期望结果。例如：
 
@@ -161,3 +179,27 @@ Hook 的配置格式、支持事件和脚本位置需要按当前宿主确认。
 - Hooks：触发已配置事件，检查脚本执行结果和约定产物。
 
 本文为通用说明与示例，不记录特定项目的模型选择、配置缺口或运行状态；这些信息应在对应项目中维护。
+
+### 6. 值得参考的开源项目
+
+以下按用途选择，重点看项目提供了什么、可以学习什么。真实开源项目名称和链接保留原名，中文示例名称仍用于前文的自定义配置。
+
+#### 官方项目
+
+| 项目 | 用途 | 值得学习的内容 |
+| --- | --- | --- |
+| [openai/codex](https://github.com/openai/codex) | Codex CLI 官方源码 | 本地编程代理的实现、配置处理与工具执行机制；适合查阅源码和跟踪版本变化 |
+| [openai/plugins](https://github.com/openai/plugins) | 官方维护的 Codex 插件示例集合 | 插件清单、Skills、MCP 和配套资源如何组织；适合参考后编写自己的扩展 |
+
+#### 社区项目
+
+| 项目 | 用途 | 值得学习的内容 | 适合场景 |
+| --- | --- | --- | --- |
+| [Superpowers](https://github.com/obra/superpowers) | 面向编程代理的 Skills 与研发方法体系，提供 Codex 接入说明 | 需求讨论、计划、测试、调试与评审如何组织成可复用工作流 | 希望让较复杂的开发任务按明确步骤推进 |
+| [Impeccable](https://github.com/pbakaus/impeccable) | 面向编程代理的界面设计能力，支持 Codex CLI 等工具 | 如何用设计指导、审查和细化指令提升界面质量 | 前端页面开发、视觉调整与界面审查 |
+
+针对前端开发，可以先看 **Impeccable** 的界面设计指导；需要整理开发流程时，再参考 **Superpowers**。编写自己的 Skill 或插件时，优先结合官方文档和 **openai/plugins** 中的示例。
+
+#### 历史参考
+
+[openai/skills](https://github.com/openai/skills) 是早期的官方 Skills 目录，当前 README 已标明弃用，并引导读者使用 [openai/plugins](https://github.com/openai/plugins)。可以阅读旧 Skill 的组织方式，但新扩展应优先参考现行文档和插件示例。

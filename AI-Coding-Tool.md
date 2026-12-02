@@ -1,6 +1,6 @@
 # AI Coding Tool
 
-本文整理 AI 编程工具的项目配置与使用方式，作为规则、Skills 和工具配置的统一说明入口。
+本文以一套同时适配 Codex、Claude Code 和 Cursor 的项目配置为参考，讲解目录结构、配置职责与搭建思路。目标是读完后，能够为自己的项目组织一套类似的 AI 编程工具体系。
 
 ## 命名约定
 
@@ -11,9 +11,9 @@
 | `示例项目` | 项目名称或项目根目录 | `示例项目/AGENTS.md` |
 | `导入校验分析` | 一个自定义 Skill 的名称与目录名 | `示例项目/.agents/skills/导入校验分析/SKILL.md` |
 | `代码评审员` | 一个自定义 Agent 的名称与文件名 | `示例项目/.codex/agents/代码评审员.toml` |
-| `前端开发规范` | 一个自定义规则文件的名称 | `示例项目/ai/rules/前端开发规范.md` |
+| `前端开发规范` | 一个自定义规则文件的名称 | `示例项目/AI工具箱/project/rules/scoped/前端开发规范.md` |
 
-`AGENTS.md`、`SKILL.md`、`.agents`、`.codex` 和 `config.toml` 等工具约定名称保留原样。示例中的 `ai/rules/` 为自行组织规则的目录，不是 Codex 固定要求。
+`AGENTS.md`、`SKILL.md`、`.agents`、`.codex` 和 `config.toml` 等工具约定名称保留原样。示例中的 `AI工具箱/` 为项目自行组织共享能力的目录，不是任何工具固定要求的名称。`core` 表示通用能力，`project` 表示当前项目的定制内容。
 
 ## 通用能力
 
@@ -43,7 +43,7 @@
 全局规则放在统一入口中；较长或仅适用于部分模块的规则拆成独立文件，并在入口中说明何时读取。例如：
 
 ```text
-修改界面模块前，读取 ai/rules/前端开发规范.md。
+修改界面模块前，读取 AI工具箱/project/rules/scoped/前端开发规范.md。
 ```
 
 ### 3. Skills 配置与使用
@@ -107,6 +107,150 @@ Skill 需要脚本、参考资料或模板时，将其与 `SKILL.md` 放在同�
 - 安装或修改后，分别检查能力是否被工具识别，以及实际任务是否按预期执行。
 
 生成目录、命令和日志位置由项目自行约定，不将某个项目的实现当作所有工具的固定配置。
+
+## 多工具配置体系：从目录理解整体设计
+
+### 1. 先理解三层关系
+
+参考项目采用“统一维护、按工具适配”的结构。同一套工程规则、任务步骤和角色职责，可以输出成不同工具能识别的格式。
+
+| 层次 | 保存什么 | 谁读取 | 何时修改 |
+| --- | --- | --- | --- |
+| 共享源文件 | 规则正文、Skill 内容、角色职责与流程约定 | 维护者与配置生成器；部分规则也会被 AI 按引用读取 | 调整通用能力或项目约定时 |
+| 工具配置 | 各工具的入口文件、Skills、角色和 Hooks 配置 | Codex、Claude Code、Cursor | 手动配置时维护；采用生成方式后由源文件更新 |
+| 运行记录 | 任务计划、测试证据、评审结果和事件日志 | 当前任务的参与者与流程控制工具 | 执行任务时产生 |
+
+例如，“代码评审员只读检查本次改动”这一职责只维护一份；输出给 Codex 时使用 TOML，输出给 Claude Code 和 Cursor 时使用各自的 Markdown 配置。
+
+这套结构中的生成器负责转换和同步文件，流程控制器负责跟踪任务状态。两者职责不同；只配置规则和 Skills，也能先形成有用的基础版本。
+
+### 2. 目录结构总览
+
+以下保留参考项目的组织关系，将项目专属名称替换为中文示例名称。目录表按层级展开，所有路径均相对于 `示例项目/`。示例只展示 Codex、Claude Code 和 Cursor 相关部分。
+
+#### 共享源文件与运行记录
+
+| 目录或文件 | 主要内容 | 所属层 |
+| --- | --- | --- |
+| `AI工具箱/` | 共享能力与项目定制的根目录 | 源文件 |
+| `AI工具箱/config.jsonc` | 选择适配的工具、角色模型、规则范围与运行位置 | 项目配置 |
+| `AI工具箱/bin/` | 维护工具的统一入口 | 通用能力 |
+| `AI工具箱/core/rules/` | 多项目共用的基础规则 | 通用能力 |
+| `AI工具箱/core/skills/导入校验分析/SKILL.md` | 可复用任务的说明 | 通用能力 |
+| `AI工具箱/core/skills/导入校验分析/references/` | 按需读取的参考资料 | 通用能力 |
+| `AI工具箱/core/agents/` | 主编排、方案设计、实现、测试和评审的职责正文 | 通用能力 |
+| `AI工具箱/core/protocols/` | 角色协作、任务输入输出与人工交互约定 | 通用能力 |
+| `AI工具箱/core/templates/` | 计划、任务工单、角色配置等模板 | 通用能力 |
+| `AI工具箱/core/compiler/` | 规则、Skills、角色与 Hooks 的格式转换和同步逻辑 | 通用能力 |
+| `AI工具箱/core/hooks/` | 生命周期事件处理能力 | 通用能力 |
+| `AI工具箱/core/workflow/` | 任务状态、执行顺序和阶段检查的控制逻辑 | 通用能力 |
+| `AI工具箱/project/rules/global/` | 当前项目的概况、工程要求与 Git 约定 | 项目定制 |
+| `AI工具箱/project/rules/scoped/前端开发规范.md` | 仅在相关模块生效的规则 | 项目定制 |
+| `AI工具箱/project/profiles/` | 项目测试能力、已有入口与验证约定 | 项目定制 |
+| `AI工具箱/project/skills/` | 当前项目专用的 Skills 扩展位置 | 项目定制 |
+| `AI工具箱/project/agents/` | 当前项目的角色上下文与覆盖内容 | 项目定制 |
+| `AI工具箱/project/hooks/` | 当前项目的 Hook 扩展位置 | 项目定制 |
+| `AI工具箱/state/` | 生成产物清单与安装记录 | 管理状态 |
+| `AI工具箱/tmp/` | 默认运行目录，保存任务工件和日志，也可配置到别处 | 运行记录 |
+
+`project/skills/`、`project/agents/` 等是扩展位置，存在目录不代表已经配置内容。不要仅凭目录名称判断能力已经可用。
+
+#### 各工具读取的配置
+
+| 工具 | 目录或文件 | 作用 |
+| --- | --- | --- |
+| Codex | `AGENTS.md` | 全局规则入口与按范围加载规则的索引 |
+| Codex | `.agents/skills/导入校验分析/SKILL.md` | 供 Codex 发现和使用的 Skill |
+| Codex | `.codex/agents/代码评审员.toml` | 自定义角色的职责与执行配置 |
+| Codex | `.codex/config.toml` | Codex 项目配置入口 |
+| Codex | `.codex/hooks.json` | 参考项目输出的生命周期事件配置，实际加载须按宿主验证 |
+| Claude Code | `CLAUDE.md` | Claude Code 的项目规则入口 |
+| Claude Code | `.claude/rules/前端开发规范.md` | 按文件范围加载的项目规则 |
+| Claude Code | `.claude/skills/导入校验分析/SKILL.md` | Claude Code 的 Skill |
+| Claude Code | `.claude/agents/代码评审员.md` | Claude Code 的角色配置 |
+| Claude Code | `.claude/settings.json` | 权限、Hooks 等项目设置 |
+| Cursor | `.cursor/rules/项目规则入口.mdc` | 始终加载的规则入口，文件名由项目约定 |
+| Cursor | `.cursor/rules/前端开发规范.mdc` | 带适用范围信息的模块规则 |
+| Cursor | `.cursor/skills/导入校验分析/SKILL.md` | Cursor 的 Skill |
+| Cursor | `.cursor/agents/代码评审员.md` | Cursor 的角色配置 |
+| Cursor | `.cursor/hooks.json` | Cursor 生命周期事件配置 |
+| Cursor | `.cursor/mcp.json` | 项目 MCP 服务配置 |
+| Cursor | `.cursor/settings.json` | 参考项目中存在的项目设置文件，具体字段按宿主识别情况确认 |
+
+`AGENTS.md`、`CLAUDE.md` 和工具要求的目录名称需要保留；`AI工具箱`、`项目规则入口`、`前端开发规范` 等是便于学习的自定义示例名称。对工具要求使用特定字符的标识符，应换成合规名称，正文标题和用途说明仍可使用中文。
+
+### 3. .agents 到底有什么作用
+
+官方参考：[Codex Skills 文档](https://learn.chatgpt.com/docs/build-skills)。
+
+**在参考项目中，`.agents` 用于存放供 Codex 使用的 Skills，实际内容是 `.agents/skills/`。** 它是项目根目录下与 `.codex` 并列的目录。
+
+以“导入校验分析”为例：
+
+| 路径 | 具体负责什么 |
+| --- | --- |
+| `.agents/skills/导入校验分析/SKILL.md` | 描述什么时候使用这项能力，以及应按哪些步骤完成分析 |
+| `.agents/skills/导入校验分析/references/` | 保存可按需读取的详细说明，避免全部堆在入口正文中 |
+| `.agents/skills/导入校验分析/assets/` | 如有需要，保存模板等配套材料 |
+| `.agents/skills/导入校验分析/scripts/` | 如有需要，保存任务依赖的执行程序；纯说明类 Skill 不需要此目录 |
+
+这些子目录按需要创建，最基础的 Skill 只需说明文件。在参考项目中，这些内容由共享源文件生成或复制到 `.agents/skills/`，因此它属于工具读取层。
+
+容易混淆的三个名称可以这样区分：
+
+| 名称 | 含义 | 回答的问题 |
+| --- | --- | --- |
+| `.agents/skills/` | 能力说明与资源 | 这类任务应该怎么做？ |
+| `.codex/agents/` | 自定义角色配置 | 由哪个角色做，角色有什么边界？ |
+| `AGENTS.md` | 项目指令入口 | 在这个项目中做事要遵守什么？ |
+
+例如，让“代码评审员”检查一次导入逻辑修改时：角色定义约束评审职责，Skill 提供专项分析方法，`AGENTS.md` 提供项目规范。是否实际调用该 Skill，仍取决于任务要求和宿主的加载方式。
+
+`.agents` 这一名称不意味着它会自动让三个工具共享全部配置。参考项目为 Claude Code 和 Cursor 分别输出 `.claude/skills/` 与 `.cursor/skills/`，以适配各自的发现机制。
+
+### 4. 同一份内容如何适配三个工具
+
+| 共享内容 | Codex 输出 | Claude Code 输出 | Cursor 输出 |
+| --- | --- | --- | --- |
+| 全局规则 | `AGENTS.md` | `CLAUDE.md` 引用 `AGENTS.md` | `.cursor/rules/项目规则入口.mdc` |
+| 模块规则 | 在 `AGENTS.md` 中记录规则路径与加载条件 | `.claude/rules/前端开发规范.md` | `.cursor/rules/前端开发规范.mdc` |
+| Skill 正文和资源 | `.agents/skills/导入校验分析/` | `.claude/skills/导入校验分析/` | `.cursor/skills/导入校验分析/` |
+| 角色职责 | `.codex/agents/代码评审员.toml` | `.claude/agents/代码评审员.md` | `.cursor/agents/代码评审员.md` |
+| 生命周期日志 | `.codex/hooks.json` | `.claude/settings.json` 中的 Hooks | `.cursor/hooks.json` |
+
+适配不只是换文件后缀：角色的模型、权限和只读设置，以及规则范围和 Hook 事件名称，都要转换成目标工具支持的字段。
+
+参考项目中的只读评审角色，在 Codex 配置中使用 `sandbox_mode`，在 Cursor 配置中使用 `readonly`，在 Claude Code 配置中结合工具范围与权限模式表达。字段不同，实际效果也要分别验证。
+
+参考项目中的 `CLAUDE.md` 使用 `@AGENTS.md` 引入共享规则。这个引用方式是 Claude Code 的机制，不应直接照搬给其他工具。
+
+### 5. 从零搭建时，按什么顺序做
+
+| 阶段 | 需要准备的内容 | 如何判断这一步完成 |
+| --- | --- | --- |
+| 先整理规则 | 写清项目结构、工程约束与验证命令，区分全局规则和模块规则 | AI 能定位适用规则，并在一个小任务中遵循它们 |
+| 做一个 Skill | 选择常做的任务，例如导入校验分析，写清触发条件、步骤和输出 | 手动调用后能输出预期内容，范围没有扩张 |
+| 接入三种工具 | 准备各自规则入口和 Skill 目录 | 在三个工具中分别验证发现与调用，记录差异 |
+| 再拆分角色 | 从实现与只读评审开始，为角色定义输入、范围和完成条件 | 角色能实际启动，评审角色遵守只读要求 |
+| 统一维护内容 | 将共同内容迁回源文件，约定工具目录由源文件同步 | 修改一份规则后，三种工具对应内容能一致更新 |
+| 添加 Hooks | 明确需要记录的事件、日志字段与运行位置 | 真实触发事件后产生预期记录，且不影响任务执行 |
+| 引入交付流程 | 约定计划、实现、测试、评审和收尾的顺序及失败处理 | 能说明任务停在哪一步、有哪些证据、如何继续 |
+
+初版做到“规则 + 一个 Skill + 三个工具入口”，就已经建立了可复用的基础。随后围绕真实问题增加角色和自动化，避免一开始就维护大量没有使用场景的配置。
+
+### 6. 配置体系与完整工具还差什么
+
+目录和说明文件使 AI 更容易按约定工作；要达到参考项目的完整程度，还需要逐步补齐以下机制：
+
+| 机制 | 解决的问题 | 学习时需要理解的边界 |
+| --- | --- | --- |
+| 格式适配与同步 | 同一能力如何分发给多个工具 | 不覆盖未接管的用户文件；处理工具字段差异 |
+| 产物检查 | 源文件和工具目录是否一致 | 文件已生成不代表工具已成功加载 |
+| 流程控制 | 任务阶段与依赖顺序是否明确 | 写在提示词里的流程与程序强制检查的流程不同 |
+| 证据记录 | 任务结论能否核对 | 实现完成、测试通过、评审通过应分别记录 |
+| 失败恢复 | 中断后从哪里继续 | 保留实际状态，不能把失败或未执行写成通过 |
+
+Hooks 日志用于观察事件；测试和质量门证明具体检查结果；流程控制器跟踪阶段。理解三者的职责，才能在自己的实现中做出清晰的取舍。
 
 ## Codex
 
@@ -203,3 +347,40 @@ Hook 的配置格式、支持事件和脚本位置需要按当前宿主确认。
 #### 历史参考
 
 [openai/skills](https://github.com/openai/skills) 是早期的官方 Skills 目录，当前 README 已标明弃用，并引导读者使用 [openai/plugins](https://github.com/openai/plugins)。可以阅读旧 Skill 的组织方式，但新扩展应优先参考现行文档和插件示例。
+
+
+## Claude Code
+
+### 1. 规则入口与 Skills
+
+官方文档：[项目指令与记忆](https://code.claude.com/docs/en/memory)、[Skills](https://code.claude.com/docs/en/skills)。
+
+参考结构使用根目录 `CLAUDE.md` 作为入口，并从中引用 `AGENTS.md`，从而复用全局规则。模块规则放在 `.claude/rules/`，通过路径范围限制适用位置；具体范围字段按官方文档填写。
+
+Skills 放在 `.claude/skills/`。可以复用共享 Skill 正文与资料，但要检查额外字段是否适用于 Claude Code。Skill 的触发方式、参数与权限设置应按 Claude Code 的机制配置。
+
+### 2. 角色与 Hooks
+
+官方文档：[自定义子代理](https://code.claude.com/docs/en/sub-agents)、[Hooks](https://code.claude.com/docs/en/hooks)。
+
+角色放在 `.claude/agents/`，采用包含元数据的 Markdown 文件。元数据描述角色名称、用途以及适用的工具和模型等配置，正文写角色职责。
+
+Hooks 配置放在 `.claude/settings.json` 中。同步 Hooks 时，应保留文件里原有的设置与用户自定义内容；权限范围按当前项目需要设置，参考项目中的权限选择不作为通用默认值。
+
+## Cursor
+
+### 1. 规则入口与 Skills
+
+文档入口：[Rules](https://cursor.com/docs/context/rules)、[Skills](https://cursor.com/docs/context/skills)。
+
+参考结构在 `.cursor/rules/` 中维护 `.mdc` 文件：规则入口用于提供共同约定，模块规则用于限定相关文件范围。规则的描述、文件匹配范围与是否始终应用由元数据表达。
+
+Skills 输出到 `.cursor/skills/`，与 Codex、Claude Code 的 Skill 内容保持同源。Cursor 目录中也可能存在独立安装的第三方 Skills，同步共享能力时应保留这些内容。
+
+### 2. 角色、Hooks 与 MCP
+
+文档入口：[子代理](https://cursor.com/docs/subagents)。
+
+参考结构将角色放在 `.cursor/agents/`，将生命周期事件配置放在 `.cursor/hooks.json`，将项目 MCP 服务配置放在 `.cursor/mcp.json`。
+
+需要分别验证角色能否启动、事件是否触发、MCP 工具能否使用。三个文件都存在，并不能证明三个能力已经生效。

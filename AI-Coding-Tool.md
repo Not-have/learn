@@ -171,23 +171,46 @@ Codex 读取项目规则后，仍然直接处理原有业务代码。业务代�
 
 采用统一维护方式后，原始内容放进 `AI工具箱/`，由项目的生成机制更新 Codex 对应文件。同步时应保留未被生成器接管的自定义内容。
 
-### 4. 已有的 AI 能力
+#### 9 个独立 Skill 的位置与使用方式
 
-以下使用中文用途名称描述仓库中的 Skills，便于学习；它们不是可直接输入的安装命令或真实 Skill 标识符。
+配套的 `assets/.agents/skills/` 下分别保存 9 个独立 Skill，每个目录包含自己的 `SKILL.md`，写清名称、触发描述、项目约定、输入、步骤和输出，无需共同的集合说明文件。
 
-| 能力 | 解决什么问题 | 在工程中的位置 |
+| 能力 | 当前模板位置 | Skill 标识符 |
 | --- | --- | --- |
-| 交付流程 | 显式启动从任务分诊到实现、测试与收尾的过程 | 核心工作入口 |
-| 角色模型配置 | 检查宿主提供的模型与推理档位，配置角色模型 | 工作流启用前的能力准备 |
-| 配置生成与检查 | 将共享源文件转换成工具配置，并检查是否发生漂移 | 配置维护 |
-| 缺陷批次处理 | 采集缺陷，确认修复范围，分组修复并统一验证 | 外部缺陷到代码修改的入口 |
-| 需求与缺陷查询 | 查询 TAPD 需求、缺陷和评论，导出需求资料 | 外部信息接入 |
-| 集成测试 | 从需求形成验证清单，再执行 Web UI、API 或联动验证 | 运行行为验证 |
-| Git 操作 | 按项目协议处理分支、提交、同步和 MR 等事项 | 独立的代码交付操作 |
-| 流水线操作 | 查询构建和流水线，按授权执行相应操作 | 构建与发布配套 |
-| 工具箱改进 | 记录问题并按改进流程完善 AI 工程能力 | 体系维护 |
+| 交付流程 | `assets/.agents/skills/deliver-task/SKILL.md` | `deliver-task` |
+| 角色模型配置 | `assets/.agents/skills/configure-role-models/SKILL.md` | `configure-role-models` |
+| 配置生成与检查 | `assets/.agents/skills/sync-ai-config/SKILL.md` | `sync-ai-config` |
+| 缺陷批次处理 | `assets/.agents/skills/fix-bug-batch/SKILL.md` | `fix-bug-batch` |
+| 需求与缺陷查询 | `assets/.agents/skills/query-work-items/SKILL.md` | `query-work-items` |
+| 集成测试 | `assets/.agents/skills/run-integration-tests/SKILL.md` | `run-integration-tests` |
+| Git 操作 | `assets/.agents/skills/manage-git/SKILL.md` | `manage-git` |
+| 流水线操作 | `assets/.agents/skills/manage-pipeline/SKILL.md` | `manage-pipeline` |
+| 工具箱改进 | `assets/.agents/skills/improve-ai-toolkit/SKILL.md` | `improve-ai-toolkit` |
 
-这些 Skills 的共同结构是：入口说明需要哪些输入、接下来读取什么资料、允许执行什么，以及完成后返回什么。涉及外部系统时，还需要连接配置和认证条件；配置目录本身不提供这些权限。
+正文标题使用中文，目录名与 `name` 使用一致的英文标识符，方便直接复制到 Codex 的项目 Skills 目录。
+
+例如，复制 `assets/.agents/skills/deliver-task/` 整个目录到目标项目的 `.agents/skills/deliver-task/`，最终入口就是 `.agents/skills/deliver-task/SKILL.md`。其他 Skill 按同样方式复制，可以只选需要的几个；需要全部使用时，将 `assets/.agents/skills/` 中的 9 个目录复制到目标项目的 `.agents/skills/`，保留项目已有的其他 Skills。
+
+复制后，在 Codex 中明确提出任务，例如：
+
+> 使用 deliver-task，生成一个蓝底白字的 HTML 保存按钮，包含悬停、键盘聚焦和禁用样式；使用 run-integration-tests 检查浏览器中的实际效果。
+
+这 9 个 Skill 参考了原项目的分诊、输入检查、验证链、SSOT 维护和失败恢复方式，并已改为独立的通用工作流。每个 Skill 都复用当前上下文中已加载的项目约定，仅在缺少必要信息时按需查阅文档或配置；不依赖 `AGENTS.md` 必须存在，也不重复读取已知规则。执行时使用目标项目实际提供的目录、配置与工具，不默认使用 Vue、pnpm、固定分支或特定外部平台。
+
+#### 复制到其他项目后，需要准备什么
+
+| 使用条件 | 涉及能力 | 没有条件时如何处理 |
+| --- | --- | --- |
+| 项目文件和当前任务 | 交付流程、配置同步、工具箱改进、本地 Git 操作 | 从实际目录与配置识别约定；没有生成器时按手工维护处理 |
+| 当前宿主的模型与角色配置能力 | 角色模型配置 | 报告可核对的能力或缺口，不猜模型和权限 |
+| 浏览器、HTTP 工具或项目已有验证入口 | 集成测试 | 能验证的部分实际执行，其余列为未验证，不假装通过 |
+| 工作项系统或 CI 的可用连接与认证 | 需求查询、在线缺陷采集、流水线与远端 PR/MR | 可使用已有导出资料或日志；实时操作需先具备对应连接 |
+
+每个 Skill 均可单独复制，不依赖其他 8 个文件，也不自动创建子代理。已有明确授权时直接执行；关键输入不明或缺少必要权限时，才提出具体问题。缺陷批次也支持本地清单，查询不限 TAPD，流水线不限某一家服务。
+
+例如，在一个新的静态页面项目中，可以只复制 `deliver-task` 与 `run-integration-tests`，让 Codex 创建并检查 HTML 按钮。若只复制一个 Skill，它也会独立识别项目并完成自己的工作，无需通过集合说明文件转发。
+
+这些 Skill 提供工作方法，不附带执行脚本、流程控制器或外部连接器。复制后仍需分别验证宿主是否发现 Skill，以及任务中需要的工具是否可用；不能将文件已复制等同于外部系统已接通。
 
 ### 5. 五个角色如何分工
 

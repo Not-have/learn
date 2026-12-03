@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "langgraph-codex",
+  "version": "0.1.0",
+  "description": "在本地仓库中用 LangGraph 编排 Codex 的分析、实现和验证流程"
+}

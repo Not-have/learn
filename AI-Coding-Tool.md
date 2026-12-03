@@ -259,13 +259,84 @@ SSOT: AI工具箱/core/agents/roles/代码评审员.md (generated; do not edit)
 
 判断路径相对于哪里，要结合项目约定：这里使用项目根目录下的相对路径；其他项目也可能使用不同约定。`SSOT` 这一标记本身不定义路径解析规则。
 
+#### 示例：从源文件到 Codex 角色配置
+
+配套示例放在 `assets/源文件维护示例/`，内部保留了源文件与 Codex 文件的对应位置：
+
+| 文件 | 用途 |
+| --- | --- |
+| [代码评审员.md](assets/源文件维护示例/AI工具箱/core/agents/roles/代码评审员.md) | 唯一维护来源，保存按钮评审职责 |
+| [code-reviewer.toml](assets/源文件维护示例/.codex/agents/code-reviewer.toml) | 转换为 Codex 格式后的结果示意，末尾标记源文件路径 |
+
+例如，要增加“检查键盘聚焦样式”这一职责：
+
+1. 在源文件 `AI工具箱/core/agents/roles/代码评审员.md` 中修改对应要求。
+2. 使用自己项目已有的生成机制，将正文同步到 `.codex/agents/code-reviewer.toml` 的 `developer_instructions` 中。
+3. 核对两边职责一致，且 `SSOT:` 仍指向正确源文件。尚无生成器时可以手动同步，两种方式都不会由 SSOT 文字自动执行。
+
+本例只提供源文件和结果示意，不包含生成脚本，也不改变前面的独立角色模板。若复制示例目录中的内容到项目根目录，SSOT 路径就以该项目根目录为起点。
+
 ### 5. Hooks 与自动化
 
-配置查询：[官方配置项参考](https://learn.chatgpt.com/docs/config-file/config-reference)；插件实现示例见 [openai/plugins](https://github.com/openai/plugins)。这些入口供查阅，不代表不同宿主支持相同的 Hook 事件与配置格式。
+官方文档：[Hooks](https://learn.chatgpt.com/docs/hooks)。以下按 **2026-12-03** 查到的事件列表整理，适用于支持本地命令 Hooks 的 Codex；云端编排的接入方式不同。
 
-如果当前 Codex 宿主支持 Hooks，可以在会话或任务生命周期中调用项目脚本，用于记录事件或执行约定检查。
+Hook 是“某个事件发生时执行指定动作”。例如，每次 Codex 调用工具后记录一行日志。它与 Skill 不同：Skill 指导如何完成任务，Hook 则在对应事件触发时执行。
 
-Hook 的配置格式、支持事件和脚本位置需要按当前宿主确认。生命周期日志只说明发生过相应事件；测试与质量检查是否通过，应以实际执行结果为依据。
+#### 全部生命周期事件
+
+| 事件 | 分类 | 触发时机 |
+| --- | --- | --- |
+| `SessionStart` | 会话 | 会话启动、恢复等时机；具体来源见事件数据 |
+| `UserPromptSubmit` | 用户输入 | 用户提交一轮请求时 |
+| `PreModelRequest` | 模型请求 | 每次模型请求尝试之前 |
+| `PostModelRequest` | 模型请求 | 每次模型请求尝试之后 |
+| `PreToolUse` | 工具 | 工具调用之前 |
+| `PermissionRequest` | 工具授权 | 工具操作进入权限申请流程时 |
+| `PostToolUse` | 工具 | 工具调用完成后 |
+| `SubagentStart` | 子代理 | 子代理启动时 |
+| `SubagentStop` | 子代理 | 子代理停止时 |
+| `PreCompact` | 上下文 | 手动或自动压缩上下文之前 |
+| `PostCompact` | 上下文 | 上下文压缩完成后 |
+| `Stop` | 轮次 | 当前轮次准备停止时 |
+| `Interrupt` | 中断 | 主线程活跃轮次被中断时，不用于子代理 |
+| `SessionEnd` | 会话 | 主线程会话结束时，不用于子代理 |
+
+事件按实际行为触发，不保证每个会话都经历全部事件。例如，没有子代理就不会有子代理事件；`Stop` 表示轮次停止，与 `SessionEnd` 的会话结束不同。切换到其他对话也不等于当前会话立即结束。
+
+#### 可复制的完整配置
+
+示例文件：[hooks.json](assets/.codex/hooks.json)，包含上表全部 14 个事件。每个事件只往 `.codex/hooks-events.log` 追加自己的名称，不保存提示词、工具参数或回复正文，不做批准、拒绝或修改业务文件。
+
+配置按“事件 → 匹配组 → 处理器”组织。以 `SessionStart` 为例，完整文件中的这一项是：
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'SessionStart' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+这里的 `command` 是一条简短的日志命令，不依赖额外脚本文件。通过 Git 根目录确定日志位置，避免从项目子目录启动后写错位置；适用于安装了 Git 的 macOS/Linux 本地项目。
+
+#### 如何使用和观察
+
+1. 将示例复制到目标项目的 `.codex/hooks.json`。已有 Hooks 时合并对应事件，保留原配置，避免重复注册同一处理器。
+2. 在本地 Codex 中按官方流程审阅并信任新 Hooks，可在 CLI 使用 `/hooks` 检查加载情况。
+3. 开始会话、发送请求并完成一次按钮生成，观察 `.codex/hooks-events.log`。需要覆盖子代理、压缩、中断或权限事件时，分别进行对应操作，无须为凑全日志强行触发。
+4. 区分“配置已经包含所有事件”与“当前环境已实测所有事件”。本例已检查 JSON 结构，并在隔离测试目录中执行了全部日志命令；尚未在 Codex 宿主中逐一触发验证。
+
+日志只有事件名称，不包含时间或会话标识，因此用于学习触发关系，不用于完整审计。多个事件可以重复或交错出现；如需长久使用，可按项目约定处理日志文件。
 
 ### 6. MCP 与外部工具
 

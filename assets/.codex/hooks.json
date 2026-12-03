@@ -1,0 +1,159 @@
+{
+  "description": "学习示例：记录全部 14 个生命周期事件名称；适用于 macOS/Linux 的本地 Codex Git 项目。",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'SessionStart' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'UserPromptSubmit' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreModelRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'PreModelRequest' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostModelRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'PostModelRequest' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'PreToolUse' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'PermissionRequest' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'PostToolUse' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'SubagentStart' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'SubagentStop' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'PreCompact' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'PostCompact' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'Stop' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'Interrupt' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "task_root=$(git rev-parse --show-toplevel) && printf '%s\\n' 'SessionEnd' >> \"$task_root/.codex/hooks-events.log\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

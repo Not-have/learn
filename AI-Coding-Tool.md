@@ -135,27 +135,15 @@ Skills 的正文往往可以复用；角色、规则和 Hooks 的配置字段则
 
 Hooks 记录事件，验证命令检查结果，流程控制跟踪阶段。这些能力可以在基础配置可用后逐步补充。
 
-## 五、参考项目：从目录到搭建步骤
+## 五、Codex
 
-项目专属名称继续使用中文示例；`AI工具箱/` 代表参考仓库中统一维护 AI 能力的目录。可以在项目下自定义这个目录名，例如 `harness-kit/`。本节只以 Codex 为例，说明如何从项目规则、Skill 逐步搭建到角色和任务流程。
+官方入口：[官方文档首页](https://learn.chatgpt.com/docs)。下文将具体文档放在对应小节，链接已于 **2026-12-02** 核对。部分原 Codex 文档已跳转至 ChatGPT Learn，以下使用跳转后的地址。
 
-先了解参考项目的目录与分工，再按本节最后的步骤搭建自己的配置。前文的“HTML按钮生成”是教学示例；参考项目的工程能力与配套 Skill 见下文“9 个独立 Skill 的位置与使用方式”。
+### 1. 配置入口与目录结构
 
-### 1. AI 工程目录放在哪里
+官方文档：[配置项参考](https://learn.chatgpt.com/docs/config-file/config-reference)，用于查询 `config.toml` 的字段、类型与可选值。
 
-项目根目录中，业务代码与 AI 配置并列。可以按下面的分组阅读：
-
-| 分组 | 根目录中的位置 | 主要作用 |
-| --- | --- | --- |
-| 共享规则入口 | `AGENTS.md` | 说明项目约定并连接相应规则 |
-| Codex 能力 | `.agents/`、`.codex/` | 前者存放 Skills，后者存放 Codex 角色与配置 |
-| 统一维护目录 | `AI工具箱/core/`、`AI工具箱/project/` | 分别维护通用能力与项目定制 |
-| 生成管理 | `AI工具箱/state/` | 记录受管文件和安装状态 |
-| 运行记录 | `AI工具箱/tmp/` | 默认保存受管任务的工件与事件记录 |
-
-Codex 读取项目规则后，仍然直接处理原有业务代码。业务代码与 AI 配置各自保留清晰的位置。
-
-### 2. Codex 如何读取这些配置
+以下以参考项目为例，路径均相对于项目根目录。`AI工具箱/` 是自定义的统一维护目录，初版可以先直接维护 Codex 配置，无需预先搭建整套工具箱。
 
 | 能力 | Codex 读取的位置 | 配置时需要做什么 |
 | --- | --- | --- |
@@ -171,25 +159,38 @@ Codex 读取项目规则后，仍然直接处理原有业务代码。业务代�
 
 采用统一维护方式后，原始内容放进 `AI工具箱/`，由项目的生成机制更新 Codex 对应文件。同步时应保留未被生成器接管的自定义内容。
 
-### 3. 9 个独立 Skill 的位置与使用方式
+#### 统一维护时增加的目录
 
-配套的 `assets/.agents/skills/` 下分别保存 9 个独立 Skill，每个目录包含自己的 `SKILL.md`，写清名称、触发描述、项目约定、输入、步骤和输出，无需共同的集合说明文件。
+| 位置 | 作用 |
+| --- | --- |
+| `AI工具箱/core/` | 保存可复用的规则、Skills 和角色职责 |
+| `AI工具箱/project/` | 保存当前项目的规则和测试能力说明 |
+| `AI工具箱/state/` | 记录生成器接管的文件和安装状态 |
+| `AI工具箱/tmp/` | 默认保存任务记录和事件日志 |
+
+业务代码与这些配置并列保存。源文件与工具读取目录的关系见前文“四、为什么增加一个‘AI工具箱’”。
+
+### 2. Skills 配置与 9 个可复用示例
+
+官方文档：[创建 Skills](https://learn.chatgpt.com/docs/build-skills)。基础写法见前文“三、Skills：存放位置与编写方式”。
+
+配套的 `.agents/skills/` 下分别保存 9 个独立 Skill，每个目录包含自己的 `SKILL.md`，写清名称、触发描述、项目约定、输入、步骤和输出，无需共同的集合说明文件。
 
 | 能力 | 当前模板位置 | Skill 标识符 |
 | --- | --- | --- |
-| 交付流程 | `assets/.agents/skills/deliver-task/SKILL.md` | `deliver-task` |
-| 角色模型配置 | `assets/.agents/skills/configure-role-models/SKILL.md` | `configure-role-models` |
-| 配置生成与检查 | `assets/.agents/skills/sync-ai-config/SKILL.md` | `sync-ai-config` |
-| 缺陷批次处理 | `assets/.agents/skills/fix-bug-batch/SKILL.md` | `fix-bug-batch` |
-| 需求与缺陷查询 | `assets/.agents/skills/query-work-items/SKILL.md` | `query-work-items` |
-| 集成测试 | `assets/.agents/skills/run-integration-tests/SKILL.md` | `run-integration-tests` |
-| Git 操作 | `assets/.agents/skills/manage-git/SKILL.md` | `manage-git` |
-| 流水线操作 | `assets/.agents/skills/manage-pipeline/SKILL.md` | `manage-pipeline` |
-| 工具箱改进 | `assets/.agents/skills/improve-ai-toolkit/SKILL.md` | `improve-ai-toolkit` |
+| 交付流程 | `.agents/skills/deliver-task/SKILL.md` | `deliver-task` |
+| 角色模型配置 | `.agents/skills/configure-role-models/SKILL.md` | `configure-role-models` |
+| 配置生成与检查 | `.agents/skills/sync-ai-config/SKILL.md` | `sync-ai-config` |
+| 缺陷批次处理 | `.agents/skills/fix-bug-batch/SKILL.md` | `fix-bug-batch` |
+| 需求与缺陷查询 | `.agents/skills/query-work-items/SKILL.md` | `query-work-items` |
+| 集成测试 | `.agents/skills/run-integration-tests/SKILL.md` | `run-integration-tests` |
+| Git 操作 | `.agents/skills/manage-git/SKILL.md` | `manage-git` |
+| 流水线操作 | `.agents/skills/manage-pipeline/SKILL.md` | `manage-pipeline` |
+| 工具箱改进 | `.agents/skills/improve-ai-toolkit/SKILL.md` | `improve-ai-toolkit` |
 
 正文标题使用中文，目录名与 `name` 使用一致的英文标识符，方便直接复制到 Codex 的项目 Skills 目录。
 
-例如，复制 `assets/.agents/skills/deliver-task/` 整个目录到目标项目的 `.agents/skills/deliver-task/`，最终入口就是 `.agents/skills/deliver-task/SKILL.md`。其他 Skill 按同样方式复制，可以只选需要的几个；需要全部使用时，将 `assets/.agents/skills/` 中的 9 个目录复制到目标项目的 `.agents/skills/`，保留项目已有的其他 Skills。
+例如，复制 `.agents/skills/deliver-task/` 整个目录到目标项目的 `.agents/skills/deliver-task/`，最终入口就是 `.agents/skills/deliver-task/SKILL.md`。其他 Skill 按同样方式复制，可以只选需要的几个；需要全部使用时，将 `.agents/skills/` 中的 9 个目录复制到目标项目的 `.agents/skills/`，保留项目已有的其他 Skills。
 
 复制后，在 Codex 中明确提出任务，例如：
 
@@ -197,7 +198,9 @@ Codex 读取项目规则后，仍然直接处理原有业务代码。业务代�
 
 每个 Skill 都复用当前上下文中已加载的项目约定，仅在缺少必要信息时按需查阅文档或配置；不依赖 `AGENTS.md` 必须存在，也不重复读取已知规则。执行时使用目标项目实际提供的目录、配置与工具，不默认使用 Vue、pnpm、固定分支或特定外部平台。
 
-### 4. 五个角色如何分工
+### 3. Agents 角色配置与 5 个示例
+
+官方文档：[子代理](https://learn.chatgpt.com/docs/agent-configuration/subagents)，用于了解子代理的使用方式与自定义角色配置。
 
 参考仓库在 `.codex/agents/` 中生成五类角色的 TOML 配置，职责正文由 `AI工具箱/core/agents/` 中的源文件维护。
 
@@ -225,57 +228,9 @@ Codex 读取项目规则后，仍然直接处理原有业务代码。业务代�
 
 可将需要的文件复制到目标项目的 `.codex/agents/`，再按当前 Codex 版本要求完成角色接入并验证。示例未指定模型，也不依赖“AI工具箱”或其他角色文件；是否能启动角色取决于宿主配置和能力。简单按钮任务可以直接完成，这五个角色用于说明分工。
 
-### 5. 照着这个结构，搭建自己的配置
+角色模型、推理档位和沙箱配置应结合当前宿主支持的字段配置，并验证角色能否实际启动。实现完成、测试通过和评审通过需要分别说明。
 
-1. **准备 `AGENTS.md`。** 结合业务目录，写清代码位置、开发约束和验证方式；有模块规则时，写明它们的位置及何时读取。
-2. **准备按钮生成 Skill。** 在 `.agents/skills/HTML按钮生成/SKILL.md` 中写好前文的步骤，明确使用原生按钮、生成 HTML/CSS，并说明预览检查点。
-3. **先完成一次按钮生成。** 在 Codex 中明确提出“使用 HTML按钮生成，生成一个蓝底白字的保存按钮”，检查是否遵循规则并输出符合要求的文件。记录显示、悬停、聚焦和禁用状态的检查结果。
-4. **需要复用时再集中维护。** 把通用方法放进 `AI工具箱/core/`，项目规范放进 `AI工具箱/project/`，明确它们与 Codex 配置的同步关系。
-5. **按需要增加评审角色。** 在 `.codex/agents/` 配置“代码评审员”，验证能否启动并只读检查按钮。角色职责、路径标记和 SSOT 的含义见后文 Codex 章节。
-6. **最后补充流程与记录。** 任务复杂后，再增加主编排、测试等角色及阶段检查。需要生命周期记录时，核对当前 Codex 宿主的 Hooks 能力，再验证事件是否实际触发。
-
-每增加一层配置，都用同一个按钮任务检查效果，再继续扩展。下面的 Codex 章节进一步说明配置入口、角色、SSOT 和 Hooks。
-
-## 六、Codex
-
-官方入口：[官方文档首页](https://learn.chatgpt.com/docs)。下文将具体文档放在对应小节，链接已于 **2026-12-02** 核对。部分原 Codex 文档已跳转至 ChatGPT Learn，以下使用跳转后的地址。
-
-### 1. 配置入口
-
-官方文档：[配置项参考](https://learn.chatgpt.com/docs/config-file/config-reference)，用于查询 `config.toml` 的字段、类型与可选值。
-
-下面列出用于说明 Codex 配置的常见入口。具体支持情况以所用 Codex 版本和宿主能力为准。
-
-| 路径 | 用途 |
-| --- | --- |
-| `示例项目/AGENTS.md` | 项目规则入口，介绍项目约定并引用必要规则 |
-| `示例项目/.agents/skills/HTML按钮生成/SKILL.md` | 项目 Skill 的说明文件 |
-| `示例项目/.codex/config.toml` | Codex 项目配置 |
-| `示例项目/.codex/agents/代码评审员.toml` | 自定义角色定义文件；还需按当前宿主要求完成注册或接入 |
-
-Skills 的基础写法见前文“三、Skills：存放位置与编写方式”；本节说明 Codex 的配置入口。
-
-### 2. Agents 角色配置
-
-官方文档：[子代理](https://learn.chatgpt.com/docs/agent-configuration/subagents)，用于了解子代理的使用方式与自定义角色配置。
-
-复杂任务可以按职责拆分角色。下表是一种组织方式，实际配置时按需要选择：
-
-| 职责 | 主要工作 | 建议写入范围 |
-| --- | --- | --- |
-| 主编排 | 明确目标、派发任务、组织检查与汇总结果 | 流程工件和必要配置 |
-| 方案设计 | 澄清关键决策，形成方案和验收条件 | 设计文档 |
-| 代码实现 | 在确定范围内实现功能 | 本次涉及的业务文件 |
-| 测试验证 | 从需求设计用例，编写并运行测试 | 本次涉及的测试文件 |
-| 代码评审 | 对照需求与规范检查实现 | 只读 |
-
-例如，自定义角色 `代码评审员` 的定义文件使用 `代码评审员.toml`，引用该角色时继续使用同一个名称。
-
-任务输入应包含目标、必要上下文、允许修改的路径和完成条件。角色实现完成、测试通过和评审通过需要分别说明，不能相互替代。
-
-角色模型、推理档位和沙箱配置应结合当前宿主支持的字段配置，并验证角色能否实际启动。
-
-### 3. SSOT 后面为什么跟着路径
+### 4. SSOT 与源文件维护
 
 **SSOT 是 Single Source of Truth，意思是“唯一事实来源”。** 在参考项目的生成配置中，它标明当前角色说明来自哪份原始文件。
 
@@ -304,7 +259,7 @@ SSOT: AI工具箱/core/agents/roles/代码评审员.md (generated; do not edit)
 
 判断路径相对于哪里，要结合项目约定：这里使用项目根目录下的相对路径；其他项目也可能使用不同约定。`SSOT` 这一标记本身不定义路径解析规则。
 
-### 4. Hooks 与自动化
+### 5. Hooks 与自动化
 
 配置查询：[官方配置项参考](https://learn.chatgpt.com/docs/config-file/config-reference)；插件实现示例见 [openai/plugins](https://github.com/openai/plugins)。这些入口供查阅，不代表不同宿主支持相同的 Hook 事件与配置格式。
 
@@ -312,13 +267,24 @@ SSOT: AI工具箱/core/agents/roles/代码评审员.md (generated; do not edit)
 
 Hook 的配置格式、支持事件和脚本位置需要按当前宿主确认。生命周期日志只说明发生过相应事件；测试与质量检查是否通过，应以实际执行结果为依据。
 
-### 5. MCP 与外部工具
+### 6. MCP 与外部工具
 
 官方文档：[MCP 接入](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)，用于了解 Codex CLI 如何通过 MCP 连接外部工具和数据。
 
 需要访问外部服务时，按文档配置服务连接与认证；Skill 可以说明如何组合工具完成任务，实际数据和操作由接入的工具提供。
 
-### 6. 使用与验证
+### 7. 从零搭建步骤
+
+1. **准备 `AGENTS.md`。** 结合业务目录，写清代码位置、开发约束和验证方式；有模块规则时，写明它们的位置及何时读取。
+2. **准备按钮生成 Skill。** 在 `.agents/skills/HTML按钮生成/SKILL.md` 中写好前文的步骤，明确使用原生按钮、生成 HTML/CSS，并说明预览检查点。
+3. **先完成一次按钮生成。** 在 Codex 中明确提出“使用 HTML按钮生成，生成一个蓝底白字的保存按钮”，检查是否遵循规则并输出符合要求的文件。记录显示、悬停、聚焦和禁用状态的检查结果。
+4. **需要复用时再集中维护。** 把通用方法放进 `AI工具箱/core/`，项目规范放进 `AI工具箱/project/`，明确它们与 Codex 配置的同步关系。
+5. **按需要增加评审角色。** 在 `.codex/agents/` 配置“代码评审员”，验证能否启动并只读检查按钮。角色职责见本章第 3 节，SSOT 的含义见第 4 节。
+6. **最后补充流程与记录。** 任务复杂后，再增加主编排、测试等角色及阶段检查。需要生命周期记录时，核对当前 Codex 宿主的 Hooks 能力，再验证事件是否实际触发。
+
+每增加一层配置，都用同一个按钮任务检查效果，再继续扩展。
+
+#### 使用与验证
 
 官方文档：[Codex CLI](https://learn.chatgpt.com/docs/codex/cli)，用于查看终端版 Codex 的安装与使用方式。
 
@@ -336,9 +302,7 @@ Hook 的配置格式、支持事件和脚本位置需要按当前宿主确认。
 - Agents：调用 `代码评审员`，检查角色能否启动并遵守任务边界。
 - Hooks：触发已配置事件，检查脚本执行结果和约定产物。
 
-本文为通用说明与示例，不记录特定项目的模型选择、配置缺口或运行状态；这些信息应在对应项目中维护。
-
-### 7. 值得参考的开源项目
+### 8. 开源项目参考
 
 以下按用途选择，重点看项目提供了什么、可以学习什么。真实开源项目名称和链接保留原名，中文示例名称仍用于前文的自定义配置。
 
@@ -362,7 +326,7 @@ Hook 的配置格式、支持事件和脚本位置需要按当前宿主确认。
 
 [openai/skills](https://github.com/openai/skills) 是早期的官方 Skills 目录，当前 README 已标明弃用，并引导读者使用 [openai/plugins](https://github.com/openai/plugins)。可以阅读旧 Skill 的组织方式，但新扩展应优先参考现行文档和插件示例。
 
-## 七、Cursor
+## 六、Cursor
 
 ### 1. 规则入口与 Skills
 

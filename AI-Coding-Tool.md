@@ -178,15 +178,15 @@ Hooks 记录事件，验证命令检查结果，流程控制跟踪阶段。这�
 
 | 能力 | 当前模板位置 | Skill 标识符 |
 | --- | --- | --- |
-| 交付流程 | `.agents/skills/deliver-task/SKILL.md` | `deliver-task` |
-| 角色模型配置 | `.agents/skills/configure-role-models/SKILL.md` | `configure-role-models` |
-| 配置生成与检查 | `.agents/skills/sync-ai-config/SKILL.md` | `sync-ai-config` |
-| 缺陷批次处理 | `.agents/skills/fix-bug-batch/SKILL.md` | `fix-bug-batch` |
-| 需求与缺陷查询 | `.agents/skills/query-work-items/SKILL.md` | `query-work-items` |
-| 集成测试 | `.agents/skills/run-integration-tests/SKILL.md` | `run-integration-tests` |
-| Git 操作 | `.agents/skills/manage-git/SKILL.md` | `manage-git` |
-| 流水线操作 | `.agents/skills/manage-pipeline/SKILL.md` | `manage-pipeline` |
-| 工具箱改进 | `.agents/skills/improve-ai-toolkit/SKILL.md` | `improve-ai-toolkit` |
+| 交付流程 | [.agents/skills/deliver-task/SKILL.md](./assets/.agents/skills/deliver-task/SKILL.md) | `deliver-task` |
+| 角色模型配置 | [.agents/skills/configure-role-models/SKILL.md](./assets/.agents/skills/configure-role-models/SKILL.md) | `configure-role-models` |
+| 配置生成与检查 | [.agents/skills/sync-ai-config/SKILL.md](./assets/.agents/skills/sync-ai-config/SKILL.md) | `sync-ai-config` |
+| 缺陷批次处理 | [.agents/skills/fix-bug-batch/SKILL.md](./assets/.agents/skills/fix-bug-batch/SKILL.md) | `fix-bug-batch` |
+| 需求与缺陷查询 | [.agents/skills/query-work-items/SKILL.md](./assets/.agents/skills/query-work-items/SKILL.md) | `query-work-items` |
+| 集成测试 | [.agents/skills/run-integration-tests/SKILL.md](./assets/.agents/skills/run-integration-tests/SKILL.md) | `run-integration-tests` |
+| Git 操作 | [.agents/skills/manage-git/SKILL.md](./assets/.agents/skills/manage-git/SKILL.md) | `manage-git` |
+| 流水线操作 | [.agents/skills/manage-pipeline/SKILL.md](./assets/.agents/skills/manage-pipeline/SKILL.md) | `manage-pipeline` |
+| 工具箱改进 | [.agents/skills/improve-ai-toolkit/SKILL.md](./assets/.agents/skills/improve-ai-toolkit/SKILL.md) | `improve-ai-toolkit` |
 
 正文标题使用中文，目录名与 `name` 使用一致的英文标识符，方便直接复制到 Codex 的项目 Skills 目录。
 

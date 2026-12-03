@@ -1,0 +1,4 @@
+# 将本节合并到目标项目的 .codex/config.toml，保留已有配置。
+# 先在示例目录执行 npm start，保持服务运行。
+[mcp_servers.hello_demo]
+url = "http://127.0.0.1:3000/mcp"

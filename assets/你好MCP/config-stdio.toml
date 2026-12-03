@@ -1,0 +1,6 @@
+# 本地文件接入：与 HTTP 配置二选一，将本节合并到 .codex/config.toml。
+# 将 args 替换为编译后 dist/stdio.js 的实际绝对路径。
+# 由 Codex 启动进程，不需要手动执行 npm start。
+[mcp_servers.hello_demo]
+command = "node"
+args = ["/绝对路径/你好MCP/dist/stdio.js"]

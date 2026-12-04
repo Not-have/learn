@@ -1,0 +1,2 @@
+你好，{{name}}！
+这段文字由 TypeScript 编写的自定义 Loader 处理。

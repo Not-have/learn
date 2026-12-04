@@ -1,0 +1,19 @@
+{
+  "name": "rum-principle-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "使用浏览器原生 API 演示 RUM 采集、批量上报和服务端接收",
+  "scripts": {
+    "start": "npm run build && node dist/server.js",
+    "build": "tsc",
+    "check": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  }
+}

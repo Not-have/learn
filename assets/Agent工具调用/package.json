@@ -1,0 +1,19 @@
+{
+  "name": "agent-tool-execution-demo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "demo": "node src/demo.ts",
+    "agent": "node src/agent.ts",
+    "agent:live": "node --env-file=.env src/agent.ts --live",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.6",
+    "typescript": "^5.9.3"
+  }
+}

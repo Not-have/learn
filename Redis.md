@@ -70,7 +70,7 @@ brew services list | grep redis
 brew uninstall redis
 ```
 
-## 二、Linux 
+## 二、Linux
 
 ```bash
 # 安装
@@ -239,3 +239,6 @@ LISTEN 0      511            [::1]:6379
 
 ```
 
+## 四、Other
+
+- [可视化工具](https://github.com/qishibo/AnotherRedisDesktopManager)
